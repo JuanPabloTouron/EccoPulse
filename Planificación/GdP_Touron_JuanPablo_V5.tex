@@ -1,0 +1,642 @@
+\documentclass[
+11pt, % The default document font size, options: 10pt, 11pt, 12pt
+%codirector, % Uncomment to add a codirector to the title page
+]{charter} 
+
+
+% El títulos de la memoria, se usa en la carátula y se puede usar el cualquier lugar del documento con el comando \ttitle
+\titulo{Desarrollo de un sistema de fotopletismografía para detección de frecuencia cardíaca y generación de canal de ritmo} 
+
+% Nombre del posgrado, se usa en la carátula y se puede usar el cualquier lugar del documento con el comando \degreename
+\posgrado{Carrera de Especialización en Sistemas Embebidos} 
+%\posgrado{Carrera de Especialización en Internet de las Cosas} 
+%\posgrado{Carrera de Especialización en Inteligencia Artificial}
+%\posgrado{Maestría en Sistemas Embebidos} 
+%\posgrado{Maestría en Internet de las cosas}
+
+% Tu nombre, se puede usar el cualquier lugar del documento con el comando \authorname
+% IMPORTANTE: no omitir titulaciones ni tildación en los nombres, también se recomienda escribir los nombres completos (tal cual los tienen en su documento)
+\autor{Bioing. Juan Pablo Touron}
+
+% El nombre del director y co-director, se puede usar el cualquier lugar del documento con el comando \supname y \cosupname y \pertesupname y \pertecosupname
+\director{Esp. Bioing. Denis Genero}
+\pertenenciaDirector{FIUBA} 
+\codirector{} % para que aparezca en la portada se debe descomentar la opción codirector en los parámetros de documentclass
+\pertenenciaCoDirector{}
+
+% Nombre del cliente, quien va a aprobar los resultados del proyecto, se puede usar con el comando \clientename y \empclientename
+\cliente{Bioing. Juan Pablo Tripodi}
+\empresaCliente{Eccosur}
+ 
+\fechaINICIO{3 de marzo de 2026}		%Fecha de inicio de la cursada de GdP \fechaInicioName
+\fechaFINALPlan{7 de abril de 2026} 	%Fecha de final de cursada de GdP
+\fechaFINALTrabajo{10 de noviembre de 2026}	%Fecha de defensa pública del trabajo final
+
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagebreak
+
+
+\thispagestyle{empty}
+{\setlength{\parskip}{0pt}
+\tableofcontents{}
+}
+\pagebreak
+
+
+\section*{Registros de cambios}
+\label{sec:registro}
+
+
+\begin{table}[ht]
+\label{tab:registro}
+\centering
+\begin{tabularx}{\linewidth}{@{}|c|X|c|@{}}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+Revisión & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Detalles de los cambios realizados} & Fecha      \\ \hline
+0      & Creación del documento                                 &\fechaInicioName \\ \hline
+1      & Se completa hasta la sección 5 inclusive                & 15 de Marzo de 2026 \\ \hline
+2      & Se completa hasta la sección 9 inclusive                  & 22 de Marzo de 2026 \\ \hline
+3      & Se completa hasta la sección 12 inclusive                & 29 de Marzo de 2026 \\ \hline
+4      & Se completa el plan	                                 & 5 de Abril de 2026 \\ \hline
+5      & Se realizan las últimas correcciones al plan	                                 & 11 de Abril de 2026 \\ \hline
+\end{tabularx}
+\end{table}
+
+\pagebreak
+
+
+
+\section*{Acta de constitución del proyecto}
+\label{sec:acta}
+
+\begin{flushright}
+Buenos Aires, \fechaInicioName
+\end{flushright}
+
+\vspace{2cm}
+
+Por medio de la presente se acuerda con el \authorname\hspace{1px} que su Trabajo Final de la \degreename\hspace{1px} se titulará ``\ttitle'' y consistirá en la implementación de un prototipo funcional de dispositivo de pulsioximetría que pueda almacenar la señal y transmitirla en tiempo real a la computadora (PC). El trabajo tendrá un presupuesto preliminar estimado de 600 horas y un costo estimado \$ 8.345.000, con fecha de inicio el \fechaInicioName\hspace{1px} y fecha de presentación pública el \fechaFinalName.
+
+Se adjunta a esta acta la planificación inicial.
+
+\vfill
+
+% Esta parte se construye sola con la información que hayan cargado en el preámbulo del documento y no debe modificarla
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccc}
+\begin{tabular}[c]{@{}c@{}}Dr. Ing. Ariel Lutenberg \\ Director posgrado FIUBA\end{tabular} & \hspace{2cm} & \begin{tabular}[c]{@{}c@{}}\clientename \\ \empclientename \end{tabular} \vspace{2.5cm} \\ 
+\multicolumn{3}{c}{\begin{tabular}[c]{@{}c@{}} \supname \\ Director del Trabajo Final\end{tabular}} \vspace{2.5cm} \\
+\end{tabular}
+\end{table}
+
+
+
+
+\section{1. Descripción técnica-conceptual del proyecto a realizar}
+\label{sec:descripcion}
+
+
+El presente proyecto propone el desarrollo de un sistema de fotopletismografía (PPG) para detección de frecuencia cardíaca y generación de canal de ritmo. Éste se desarrollará en Eccosur, empresa argentina con más de 20 años de trayectoria que fabrica y distribuye a nivel nacional e internacional productos para el diagnóstico médico cardiológico.\\
+
+El \textbf{eco estrés} es un procedimiento cardiológico no invasivo que se realiza para evaluar si el paciente está en condiciones de hacer actividad física. Básicamente, este estudio combina la señal de electrocardiografía (ECG) bajo esfuerzo (ergometría) con imágenes ecográficas del corazón. De esta forma, los profesionales médicos pueden conocer el estado de irrigación de las arterias coronarias y, por consiguiente, la respuesta del corazón a situaciones de esfuerzo físico.\\
+
+La \textbf{PPG} es una técnica óptica no invasiva que mide variaciones en el volumen sanguíneo microvascular utilizando una fuente de luz (generalmente un LED) y un fotorreceptor. Es ampliamente utilizada en \textit{wearables} y dispositivos médicos (como los oxímetros de pulso) para monitorear la frecuencia cardíaca, la saturación de oxígeno y la presión sanguínea. \\
+
+En lo que respecta a señales cardiológicas, un \textbf{canal de ritmo} es una derivación continua que se utiliza para monitorear la frecuencia cardíaca. Usualmente se utiliza la onda de R de la señal de ECG o el pico sistólico de la onda pulsátil de la señal de PPG para detectar latidos. A partir de ellos, se puede calcular tanto la frecuencia cardíaca como la variabilidad de la señal en el tiempo. Esta no es la única ventaja de los canales de ritmo sino que también pueden servir de referencia temporal para el estudio de otros eventos (por ejemplo, análisis de la onda T o sincronización con otras señales fisiológicas). \\
+
+Entre las líneas de investigación de Eccosur se encuentra el Eco Estrés que consiste en el sistema \textit{ECG View} (sistema de electrocardiografía de Eccosur), una capturadora de video y un \textit{software} de captura, almacenamiento y análisis de estudios. Sin embargo, este sistema \textbf{no cuenta con un canal de ritmo}. En este sentido, se propone desarrollar un sistema basado en PPG que permita la generación de un canal de ritmo para las señales de eco estrés.\\
+
+En la figura \ref{fig:diagBloques} se observa el diagrama de bloques del sistema propuesto. Cuenta con un módulo PPG que toma la señal directamente del usuario y entrega una señal muestreada al microcontrolador. Este último se encarga de generar el canal de ritmo y transmitirlo vía \textit{Bluetooth} a la PC. Además, debe existir un sistema de almacenamiento de la señal, en caso de que se quiera usar \textit{offline}. Adicionalmente, podría agregarse un display para visualización de la señal (o de ciertos parámetros como saturación de oxígeno o frecuencia cardíaca) en tiempo real.\\
+
+
+\begin{figure}[htpb]
+\centering 
+\includegraphics[width=0.95\textwidth]{./Figuras/diagBloquesJPT.png}
+\caption{Diagrama de bloques del sistema propuesto.}
+\label{fig:diagBloques}
+\end{figure}
+
+\vspace{25px}
+
+\section{2. Identificación y análisis de los interesados}
+\label{sec:interesados}
+
+\begin{table}[ht]
+%\caption{Identificación de los interesados}
+%\label{tab:interesados}
+\begin{tabularx}{\linewidth}{@{}|l|X|X|l|@{}}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+Rol           & Nombre y Apellido & Organización 	& Puesto 	\\ \hline
+Cliente       & \clientename      &\empclientename	&   -     	\\ \hline
+Responsable   & \authorname       & Eccosur \newline FIUBA        	& Especialista Técnico en Posventa \newline Alumno \\ \hline
+Orientador    & \supname	      & \pertesupname 	& Director del Trabajo Final \\ \hline
+Usuario final &     Médicos cardiólogos clientes de Eccosur              &       -       	&    -    	\\ \hline
+\end{tabularx}
+\end{table}
+
+
+A continuación se listan las principales características de los interesados:
+\begin{itemize}
+	\item Cliente: el Bioing. Juan Pablo Tripodi es uno de los fundadores y el actual Director Técnico de Eccosur por lo que cuenta con muchos años de experiencia en la industria, además de tener sólidos conocimientos en el desarrollo de equipos médicos. Es necesario desarrollar un producto que agregue valor a los productos ya existentes.  
+	\item Orientador: 
+	\item Equipo: el equipo de Diseño y Desarrollo de Eccosur puede asistir en el proyecto pero se debe tener en cuenta que tiene muchos proyectos en curso este año.
+	\item Usuario final: muchos de los médicos cardiólogos, usuarios de los productos Eccosur, son clientes hace ya muchos años por lo que los nuevos desarrollos no deben alterar negativamente su confianza en la empresa. 
+	
+\end{itemize}
+
+\section{3. Propósito del proyecto}
+\label{sec:proposito}
+
+Agregar valor al sistema de Eco estrés mediante la adición de un canal de ritmo para sincronizar las señales y tener más información de ayuda al diagnóstico. Potencialmente, la señal del dispositivo a desarrollar puede incorporarse a otros \textit{softwares} como el de ECG o ergometría. Además, permitiría explorar aplicaciones de la señal de PPG en otros sistemas desarrollados por Eccosur.
+
+
+\section{4. Alcance del proyecto}
+\label{sec:alcance}
+
+El proyecto incluye el desarrollo de un prototipo mínimo viable con los siguientes bloques:
+\begin{itemize}
+	\item Desarrollo de un módulo de adquisición, acondicionamiento, filtrado y muestreo de PPG.
+	\item Implementación de un algoritmo de detección de picos y posterior generación de un canal de ritmo.
+	\item Implementación de un método de almacenamiento de la señal (modo de uso \textit{offline}).
+	\item Implementación de la comunicación \textit{Bluetooth} con la PC (modo de uso \textit{online}).
+	\item Desarrollo de un intefaz simple para visualización de la señal en la PC.
+\end{itemize}
+
+El presente proyecto no necesariamente incluye:
+\begin{itemize}
+	\item La incorporación de un display de visualización de la señal o sus parámetros.
+	\item El desarrollo de un producto listo para el mercado.
+	\item La incorporación de las señales al software de Eccosur.
+	\item Validación clínica con pacientes reales.
+\end{itemize}
+
+
+\section{5. Supuestos del proyecto}
+\label{sec:supuestos}
+
+Para el desarrollo de este proyecto, se supone que:
+
+\begin{itemize}
+	\item Se contará con el tiempo necesario para completar el proyecto (aún con el resto de los proyectos a desarrollar en el área de Diseño y Desarrollo).
+	\item Se conseguirán los insumos necesarios para hacer el prototipo y las pruebas.
+	\item Se desarrollará el proyecto a nivel funcional, sin procesos de certificación ni validación formativa.
+	\item El desarrollo aportará valor clínico al diagnóstico y será recibido con entusiasmo por los usuarios finales.
+\end{itemize}
+
+\section{6. Requerimientos}
+\label{sec:requerimientos}
+
+\begin{enumerate}
+	\item Requerimientos funcionales (obligatorios):
+		\begin{enumerate}
+			\item El sistema debe adquirir una señal de PPG con una frecuencia de muestreo mayor o igual a 100 Hz.
+			\item El sistema debe generar un canal de ritmo sincronizable con otras señales (que cuente con \textit{timestamps}).
+			\item El sistema debe calcular la frecuencia cardíaca en tiempo real.
+			\item El sistema debe ser capaz de transmitir vía \textit{Bluetooth} en tiempo real a una PC.
+			\item El sistema debe poder almacenar el canal de ritmo durante al menos 1 hora.
+			\item El sistema debe tener una autonomía de al menos 2 horas.
+		\end{enumerate}
+	\item Requerimientos de documentación (obligatorios):
+		\begin{enumerate}
+			\item Los entregables documentales del proyecto deben ser registrados en un repositorio en \textit{GitHub} o una plataforma similar.
+			\item El sistema debe contar con un instructivo de uso.
+		\end{enumerate}
+	\item Requerimientos normativos (deseables aunque no obligatorios en esta instancia):
+		\begin{enumerate}
+			\item El sistema debe cumplir con la norma IEC 60601-1 (seguridad eléctrica).
+			\item El sistema debe cumplir con la norma IEC 60601-1-2 (compatibilidad electromagnética).
+			\item El sistema debe cumplir con la norma ISO 14971 (gestión de riesgos en equipos médicos).
+			\item El sistema debe cumplir con la norma IEC 62304 (\textit{software} en equipos médicos).
+		\end{enumerate}
+
+\end{enumerate}
+
+\textbf{ACLARACIÓN:} los requerimientos normativos son deseables pero no obligatorios en esta etapa. Esto quiere decir que se buscará un diseño y desarrollo que siga los lineamientos de las normas listadas pero no se ensayará activamente para verificar el cumplimiento de las mismas. Sin embargo, se listan porque son importantes, más al tratarse de equipos médicos.
+
+
+\section{7. Historias de usuarios (\textit{Product backlog})}
+\label{sec:backlog}
+
+\begin{enumerate}
+\item ``Como cardiólogo quiero visualizar la señal y frecuencia cardíaca en tiempo real para monitorear al paciente."
+
+\textit{Story points}: 15 (complejidad: 5, dificultad: 5, incertidumbre: 5)
+
+\item ``Como desarrollador quiero detectar latidos de manera precisa para generar un canal de ritmo confiable."
+
+\textit{Story points}: 9 (complejidad: 5, dificultad: 3, incertidumbre: 1)
+
+\item ``Como desarrollador quiero generar un canal de ritmo con referencias temporales para poder sincronizarlo a otras señales."
+
+\textit{Story points}: 8 (complejidad: 3, dificultad: 2, incertidumbre: 3)
+
+\item ``Como cardiólogo quiero que el dispositivo transmita la señal por \textit{Bluetooth} para evitar el uso de cables."
+
+\textit{Story points}: 7 (complejidad: 2, dificultad: 2, incertidumbre: 3)
+
+\item ``Como cardiólogo quiero que el dispositivo tenga autonomía de 2 horas para poder utilizarlo durante, al menos, un estudio de eco estrés completo."
+
+\textit{Story points}: 7 (complejidad: 3, dificultad: 2, incertidumbre: 2)
+
+\item ``Como desarrollador quiero que el dispositivo pueda almacenar la señal para analizarla posteriormente en la PC."
+
+\textit{Story points}: 12 (complejidad: 2, dificultad: 5, incertidumbre: 5)
+\end{enumerate}
+
+\section{8. Entregables principales del proyecto}
+\label{sec:entregables}
+
+Los entregables de este proyecto son los siguientes:
+
+\begin{itemize}
+	\item Entregables de desarrollo:
+		\begin{itemize}
+			\item Prototipo funcional de \textit{hardware}.
+			\item Interfaz de visualización.
+		\end{itemize}
+	\item Entregables documentales:
+		\begin{itemize}
+			\item Diagrama de circuitos esquemático.	
+			\item Código fuente del firmware.
+			\item Código fuente de la interfaz de visualización.
+			\item Registro de ejemplos de datos obtenidos.
+			\item Memoria del trabajo final.
+			\item Instructivo de  uso.
+		\end{itemize}
+\end{itemize}
+
+\section{9. Desglose del trabajo en tareas}
+\label{sec:wbs}
+
+\begin{enumerate}
+\item Diseño (80 h)
+	\begin{enumerate}
+	\item Diseño del circuito electrónico. (20 h)
+	\item Definición de componentes. (20 h)
+	\item Diseño de la arquitectura de \textit{firmware} y \textit{software}. (40 h)
+	\end{enumerate}
+
+\item Desarrollo de \textit{hardware} (130 h)
+	\begin{enumerate}
+	\item Armado de prototipo con sensor PPG. (40 h)
+	\item Pruebas de adquisición de señal. (20 h)
+	\item Ajustes de filtrado y acondicionamiento. (30 h)
+	\item Adición de sensor \textit{Bluetooth} y memoria externa. (40 h) 
+	\end{enumerate}
+
+\item Desarrollo de \textit{firmware} (160 h)
+	\begin{enumerate}
+	\item Muestreo y filtrado digital. (40 h)
+	\item Detección de picos. (30 h)
+	\item Generación del canal de ritmo. (30 h)
+	\item Implementación de almacenamiento de la señal. (40 h)
+	\item Implementación de comunicación \textit{Bluetooth}. (20 h)
+	\end{enumerate}
+	
+\item Desarrollo de interfaz de visualización (70 h)
+	\begin{enumerate}
+	\item Implementación de visualización en tiempo real. (40 h)
+	\item Implementación de recepción y guardado de señales. (30 h)
+	\end{enumerate}
+
+\item Testing (100 h)
+	\begin{enumerate}
+	\item Integración del sistema completo. (40 h)
+	\item Elaboración de casos de prueba. (10 h)
+	\item Testeo de los casos de prueba. (20 h)
+	\item Comparación con otros dispositivos similares. (30 h) 
+	\end{enumerate}
+	
+\item Documentación (60 h)
+	\begin{enumerate}
+	\item Escritura del manual de usuario. (10 h)
+	\item Registro de la documentación técnica. (20 h)
+	\item Escritura de la memoria final del proyecto. (30 h)
+	\end{enumerate}
+
+\end{enumerate}
+
+Cantidad total de horas: 600.
+
+\section{10. Diagrama de Activity On Node}
+\label{sec:AoN}
+
+En el cuadro \ref{tab:aon} se definen las dependencias entre las tareas planteadas en la sección \ref{sec:wbs}. Si bien las tareas documentales son transversales al proyecto, se incluyen al final del diagrama de \textit{Activity On Node} porque no pueden completarse sin las otras tareas completas. El tiempo de todas las tareas está en horas y por una cuestión de espacio se indicó únicamente el número de tarea (la descripción puede verse en la tabla \ref{tab:aon} o en la sección \ref{sec:wbs}).
+
+\begin{table}[ht]
+\caption{Relación de tareas.}
+\label{tab:aon}
+\begin{tabularx}{\linewidth}{@{}|l|X|X|l|@{}}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+Código de tarea   & Predecesoras & Descripción 	& Duración (h) 	\\ \hline
+1.1 &   -   & Diseño del circuito electrónico	&     20   	\\ \hline
+1.2 &   1.1    & Definición de componentes	&        20	\\ \hline
+1.3 &   -    & Diseño de la arquitectura de  \textit{firmware} y \textit{software} 	&  40      	\\ \hline
+2.1 &    1.2   & Armado de prototipo con sensor PPG	&     40   	\\ \hline
+2.2 &   1.3, 2.1    & Pruebas de adquisición de  señal	&     20   	\\ \hline
+2.3 &   2.2    & Ajustes de filtrado y acondicionamiento	&    30    	\\ \hline
+2.4 &   2.1    & Adición de sensor \textit{Bluetooth} y memoria externa	&  40      	\\ \hline
+3.1 &    2.3   & Muestreo y filtrado digital &     40   	\\ \hline
+3.2 &    3.1   & Detección de picos	&        30	\\ \hline
+3.3 &   3.2    & Generación del canal de ritmo	&    30    	\\ \hline
+3.4 &    2.4   & Implementación de almacenamiento de la señal	&    40    	\\ \hline
+3.5 &    2.4   & Implementación de comunicación \textit{Bluetooth}	&   20     	\\ \hline
+4.1 &   3.3    & Implementación de visualización en tiempo real	&     40   	\\ \hline
+4.2 &   3.4    & Implementación de recepción y guardado de señales	&      30  	\\ \hline
+5.1 &   4.1, 4.2    & Integración del sistema completo 	&     40   	\\ \hline
+5.2 &    1.2, 1.3   & Elaboración de  casos de prueba	&     10   	\\ \hline
+5.3 &   5.1, 5.2    & Testeo de los casos de prueba	&      20  	\\ \hline
+5.4 &   5.1, 5.2    & Comparación con otros dispositivos similares	&      30  	\\ \hline
+6.1 &   5.1    & Escritura del manual de usuario 	&     10   	\\ \hline
+6.2 &   5.1    & Registro de la documentación técnica	&     20   	\\ \hline
+6.3 &    5.3, 5.4   & Escritura de la memoria final del proyecto	 &      30  	\\ \hline
+
+
+\end{tabularx}
+\end{table}
+
+
+\begin{figure}[htpb]
+\centering 
+\includegraphics[width=\textwidth]{./Figuras/AoNFinal1.png}
+\caption{Primera parte del diagrama de \textit{Activity on Node}.}
+\label{fig:AoN1}
+\end{figure}
+
+\begin{figure}[htpb]
+\centering 
+\includegraphics[width=\textwidth]{./Figuras/AoNFinal2.png}
+\caption{Segunda parte del diagrama de \textit{Activity on Node}.}
+\label{fig:AoN2}
+\end{figure}
+
+Según este diagrama, el menor tiempo posible en el que puede desarrollarse el proyecto es de 370 horas. Esto supone que se cuenta con la cantidad suficiente de personas trabajando en el proyecto. Por ejemplo, si solo una persona se encargara de realizar todas las tareas, el proyecto se completaría en 600 horas (si la estimación fue acertada). 
+
+\section{11. Diagrama de Gantt}
+\label{sec:gantt}
+
+En la figura \ref{fig:diagGantt} se observa el diagrama de Gantt propuesto para este proyecto. Se arranca con la planificación, tarea en la que se indicó que el 80\% está completada (por las 12 de 15 secciones ya completadas de este informe). Luego se separó la ejecución en los bloques planteados en la sección \ref{sec:wbs}. Se indicaron las dependencias entre tareas y la duración de cada una. La duración se indicó en días por cómo funciona la aplicación utilizada. La conversión de horas a días empleada fue de 4 horas por día. Esto se debe a que hay otros proyectos sobre los cuales trabajar en el día a día y no habrá una dedicación \textit{full time} a este proyecto. Para los casos en que la conversión resultaba en un número no entero, se redondeó al siguiente entero (por ejemplo, la tarea 2.3 que dura 30 horas, se redondeó a 8 días).
+
+Según el Gantt propuesto en la figura \ref{fig:diagGantt}, el proyecto se terminará de ejecutar para la tercera semana de agosto. Esto igualmente es algo ideal ya que considera que tendremos disponibles todos los recursos humanos necesarios para realizar el proyecto en tiempo óptimo. Esto posiblemente no ocurra dado que Eccosur tiene varios proyectos prioritarios para este año y se avanzará sobre el presente proyecto en la medida en que no surjan otras urgencias. Una estimación más real, propondría la finalización del trabajo para principios de noviembre del 2026.
+
+En el Gantt, se marcaron en bloques rayados las tareas que corresponden al camino crítico, es decir, aquellos que no pueden retrasarse si se quiere llegar a cumplir con el proyecto en tiempo. Éste queda conformado por la siguiente sucesión de tareas:
+
+\begin{equation}
+1.1 \rightarrow 1.2 \rightarrow 2.1 \rightarrow 2.2 \rightarrow 2.3 \rightarrow 3.1 \rightarrow 3.2 \rightarrow 3.3 \rightarrow 4.1 \rightarrow 5.1 \rightarrow 5.4 \rightarrow 6.3
+\end{equation}
+
+\begin{landscape}
+\begin{figure}[htpb]
+\centering 
+\includegraphics[height=\textheight]{./Figuras/GanttInicial.png}
+\caption{Ejemplo de diagrama de Gantt (apaisado).} %Modificar este título acorde.
+\label{fig:diagGantt}
+\end{figure}
+
+\end{landscape}
+
+
+\section{12. Presupuesto detallado del proyecto}
+\label{sec:presupuesto}
+
+A continuación, se detalla el presupuesto del proyecto. La mayoría de los valores son estimativos dado que se definieron aún los componentes a utilizar. Para los costos indirectos se calculó alrededor de un 10\% de los costos directos. El total calculado es de \$ 8.345.000.
+
+\begin{table}[htpb]
+\centering
+\begin{tabularx}{\linewidth}{@{}|X|c|r|r|@{}}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+\multicolumn{4}{|c|}{\cellcolor[HTML]{C0C0C0}COSTOS DIRECTOS} \\ \hline
+\rowcolor[HTML]{C0C0C0} 
+Descripción &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Cantidad} &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Valor unitario (ARS)} &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Valor total (ARS)} \\ \hline
+Microcontrolador STM &
+  \multicolumn{1}{c|}{1} &
+  \multicolumn{1}{c|}{28.000} &
+  \multicolumn{1}{c|}{28.000} \\ \hline
+Sensor PPG &
+  \multicolumn{1}{c|}{1} &
+  \multicolumn{1}{c|}{7.000} &
+  \multicolumn{1}{c|}{7.000} \\ \hline
+Módulo \textit{Bluetooth} &
+  \multicolumn{1}{c|}{1} &
+  \multicolumn{1}{c|}{6.300} &
+  \multicolumn{1}{c|}{6.300} \\ \hline
+Módulo de memoria externa &
+  \multicolumn{1}{c|}{1} &
+  \multicolumn{1}{c|}{4.200} &
+  \multicolumn{1}{c|}{4.200} \\ \hline
+Otros componentes (resistencias, botones, etc.) &
+  \multicolumn{1}{c|}{ - } &
+  \multicolumn{1}{c|}{ - } &
+  \multicolumn{1}{c|}{10.000} \\ \hline
+Fabricación de PCB &
+  \multicolumn{1}{c|}{1} &
+  \multicolumn{1}{c|}{30.000} &
+  \multicolumn{1}{c|}{30.000} \\ \hline
+Hora de trabajo &
+  \multicolumn{1}{c|}{600} &
+  \multicolumn{1}{c|}{12.500} &
+  \multicolumn{1}{c|}{7.500.000} \\ \hline
+\multicolumn{3}{|c|}{SUBTOTAL} &
+  \multicolumn{1}{c|}{7.585.500} \\ \hline
+\rowcolor[HTML]{C0C0C0} 
+\multicolumn{4}{|c|}{\cellcolor[HTML]{C0C0C0}COSTOS INDIRECTOS} \\ \hline
+\rowcolor[HTML]{C0C0C0} 
+Descripción &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Cantidad} &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Valor unitario (ARS)} &
+  \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}Valor total (ARS)} \\ \hline
+Costos indirectos indefinidos &
+  \multicolumn{1}{c|}{-} &
+  \multicolumn{1}{c|}{-} &
+  \multicolumn{1}{c|}{760.000} \\ \hline  
+\multicolumn{3}{|c|}{SUBTOTAL} &
+  \multicolumn{1}{c|}{760.000} \\ \hline
+\rowcolor[HTML]{C0C0C0}
+\multicolumn{3}{|c|}{TOTAL} & 8.345.500
+   \\ \hline
+\end{tabularx}%
+\end{table}
+
+
+\section{13. Gestión de riesgos}
+\label{sec:riesgos}
+
+a) Identificación de los riesgos y estimación de sus consecuencias:
+ 
+Riesgo 1. Mala calidad de señal de PPG.
+\begin{itemize}
+	\item Severidad: 7, una mala señal implica mayores dificultades para generar el canal de ritmo deseado. Sin embargo, hay procesamiento por hacer para mejorar la calidad.
+	\item Probabilidad de ocurrencia: 6, depende del acondicionamiento de la señal (principalmente por \textit{hardware}).  
+\end{itemize}
+
+Riesgo 2. Detección de picos deficiente.
+\begin{itemize}
+	\item Severidad: 9, al ser uno de los últimos pasos antes de la obtención del canal aumenta la severidad (la corrección de la calidad de la señal se debería haber hecho antes de esto).
+	\item Probabilidad de ocurrencia: 5, es menos probable que el riesgo anterior porque depende del algoritmo de detección y hay mucho trabajo realizado sobre eso. 
+\end{itemize}
+
+Riesgo 3. Comunicación \textit{Bluetooth} defectuosa.
+\begin{itemize}
+	\item Severidad: 9, una comunicación defectuosa podría llevar a un análisis incorrecto de las señales, lo que puede derivar en un mal diagnóstico. 
+	\item Probabilidad de ocurrencia: 4, hay mucha documentación al respecto.
+\end{itemize}
+
+Riesgo 4. Problemas en el guardado de la señal.
+\begin{itemize}
+	\item Severidad: 7, puede ser un problema que se pierda el registro, parcial o totalmente. 
+	\item Probabilidad de ocurrencia: 6, el guardado en memoria externa no es algo trivial y puede depender de varios factores.
+\end{itemize}
+
+Riesgo 5. Dilatación excesiva de los tiempos del proyecto.
+\begin{itemize}
+	\item Severidad: 3, si bien sería deseable seguir el Gantt propuesto no es tan severo como los riesgos anteriores (de índole médica).
+	\item Probabilidad de ocurrencia: 7, hay muchos proyectos en curso y las prioridades de los mismos es cambiante.
+\end{itemize}
+
+Riesgo 6. Problemas para conseguir los componentes necesarios.
+\begin{itemize}
+	\item Severidad: 7, sería grave ya que habría que buscar alternativas para desarrollar el proyecto.
+	\item Probabilidad de ocurrencia: 3, los componentes necesarios son, a priori, fáciles de conseguir.
+\end{itemize}
+
+
+b) Tabla de gestión de riesgos:      (El RPN se calcula como RPN=SxO)
+
+\begin{table}[htpb]
+\centering
+\begin{tabularx}{\linewidth}{@{}|X|c|c|c|c|c|c|@{}}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+Riesgo & S & O & RPN & S* & O* & RPN* \\ \hline
+Riesgo 1: Mala calidad de señal de PPG & 7 & 6 & 42 & 7 & 3 & 21 \\ \hline
+Riesgo 2: Detección de picos deficiente & 9 & 5 & 45 & 9 & 3 & 27 \\ \hline
+Riesgo 3: Comunicación \textit{Bluetooth} defectuosa & 9 & 4 & 36 & 9 & 1 & 9 \\ \hline
+Riesgo 4: Problemas en el guardado de la señal & 7 & 6 & 42 & 7 & 3 & 21 \\ \hline
+Riesgo 5: Dilatación excesiva de los tiempos del proyecto & 3 & 7 & 21 & - & - & - \\ \hline
+Riesgo 6: Problemas para conseguir los componentes necesarios & 7 & 3 & 21 & - & - & - \\ \hline
+\end{tabularx}%
+\end{table}
+
+Criterio adoptado: 
+
+Se tomarán medidas de mitigación en los riesgos cuyos números de RPN sean mayores a 35.
+
+Nota: los valores marcados con (*) en la tabla corresponden luego de haber aplicado la mitigación.
+
+c) Plan de mitigación:
+ 
+Riesgo 1. dedicar el tiempo suficiente al acondicionamiento de la señal (poner énfasis tanto en \textit{hardware} como en \textit{software}).
+\begin{itemize}
+	\item Severidad (S*): 7, la severidad se mantiene ya que las consecuencias serían las mismas.
+	\item Probabilidad de ocurrencia (O*): 3, considerando distintas variantes de filtrado disminuye la probabilidad de mala calidad de señal.
+\end{itemize}
+
+Riesgo 2. probar distintos métodos de detección de picos.
+\begin{itemize}
+	\item Severidad (S*): 9, la severidad se mantiene ya que las consecuencias serían las mismas.
+	\item Probabilidad de ocurrencia (O*): 3, al probar distintos métodos, la probabilidad de encontrar uno que detecte correctamente aumenta (por ende la probabilidad de mala detección disminuye).
+\end{itemize}
+
+Riesgo 3. evaluar otras alternativas de comunicación inalámbrica.
+\begin{itemize}
+	\item Severidad (S*): 9, la severidad se mantiene ya que las consecuencias serían las mismas.
+	\item Probabilidad de ocurrencia (O*): 1, existen otras formas de comunicación inalámbrica.
+\end{itemize}
+
+Riesgo 4. minimizar la cantidad de información a almacenar para que haya menos posibilidad de pérdida de datos.
+\begin{itemize}
+	\item Severidad (S*): 7, la severidad se mantiene ya que las consecuencias serían las mismas.
+	\item Probabilidad de ocurrencia (O*): 3, si hay menos información por guardar, disminuye la probabilidad de pérdida de datos.
+\end{itemize}
+
+
+\section{14. Gestión de la calidad}
+\label{sec:calidad}
+
+\begin{itemize} 
+\item Req \#1.1. El sistema debe adquirir una señal de PPG con una frecuencia de muestreo mayor o igual a 100 Hz.
+
+\begin{itemize}
+	\item Verificación: revisar con otro método de medición que la frecuencia de muestreo es correcta. 
+	\item Validación: constatar con el cliente que la frecuencia de muestreo es adecuada. 
+\end{itemize}
+
+\item Req \#1.2. El sistema debe generar un canal de ritmo sincronizable con otras señales (que cuente con \textit{timestamps}).
+
+\begin{itemize}
+	\item Verificación: constatar sincronización con otra señal fisiológica (por ejemplo de ECG). 
+	\item Validación: confirmar con el cliente que se puede sincronizar adecuadamente.  
+\end{itemize}
+
+\item Req \#1.3. El sistema debe calcular la frecuencia cardíaca en tiempo real.
+
+\begin{itemize}
+	\item Verificación: comparar la frecuencia cardíaca con aquella medida por dispositivos comerciales.
+	\item Validación: confirmar con el cliente que la precisión en tiempo es lo suficientemente buena. 
+\end{itemize}
+
+\item Req \#1.4. El sistema debe ser capaz de transmitir vía \textit{Bluetooth} en tiempo real a una PC.
+
+\begin{itemize}
+	\item Verificación: medir latencia y pérdida de datos.
+	\item Validación: confirmar con el cliente que la visualización en tiempo real es adecuada para el uso previsto. 
+\end{itemize}
+
+\item Req \#1.5. El sistema debe poder almacenar el canal de ritmo durante al menos 1 hora.
+
+\begin{itemize}
+	\item Verificación: intentar almacenar continuamente durante 1 hora.
+	\item Validación: confirmar con el cliente que el formato y la duración de almacenamiento son adecuados. 
+\end{itemize}
+
+\item Req \#1.6. El sistema debe tener una autonomía de al menos 2 horas.
+
+\begin{itemize}
+	\item Verificación: medir consumo del sistema y, en consecuencia, autonomía del sistema de acuerdo a la alimentación utilizada.
+	\item Validación: confirmar con el cliente que la autonomía cumple con el uso que se espera para el dispositivo. 
+\end{itemize}
+
+\end{itemize}
+
+\section{15. Procesos de cierre}    
+\label{sec:cierre}
+
+\begin{itemize}
+	\item Seguimiento del Plan de Proyecto original:
+	\begin{itemize}
+		\item Responsable: Juan Pablo Touron
+		\item Actividades: análisis de cumplimiento de los requerimientos, comparación del Gantt real con el Gantt inicial, evalación de desvíos en costos y materiales utilizados.
+	\end{itemize}
+	
+	\item Documentación del proyecto:
+	\begin{itemize}
+		\item Responsable: Juan Pablo Touron
+		\item Actividades: documentación progresiva de todo el proyecto, registro en repositorio de la documentación técnica y de usabilidad.
+	\end{itemize}
+	
+	\item Evaluación de mejoras y próximos pasos
+	\begin{itemize}
+		\item Responsable: Juan Pablo Touron con control del director del proyecto
+		\item Actividades: enumeración de los ítems no cumplidos, análisis de posibles mejoras detectadas a lo largo del proyecto, identificación de próximos pasos.
+	\end{itemize}
+	 
+	\item Agradecimientos:
+	\begin{itemize}
+		\item Responsable: Juan Pablo Touron
+		\item Actividades: agradecimiento a todos los que formaron parte, de alguna forma, del proyecto en la memoria final del trabajo. 
+	\end{itemize}
+\end{itemize}
+
+\end{document}
