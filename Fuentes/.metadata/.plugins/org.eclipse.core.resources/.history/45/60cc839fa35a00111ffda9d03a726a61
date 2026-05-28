@@ -1,0 +1,19 @@
+void app_init(){
+
+}
+
+void app_run(){
+
+}
+
+void get_sample(){
+
+}
+
+void process_sample(){
+
+}
+
+void send_sample(){
+
+}
