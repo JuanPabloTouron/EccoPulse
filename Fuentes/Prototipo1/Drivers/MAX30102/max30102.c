@@ -34,8 +34,8 @@ bool max30102_init(void){
 		return false;
 	}
 
-	//Promediado de 4 muestras -> escribir 0x4F en el registro 0x08
-	if (!max30102_write_reg(0x08,0x4F)) {
+	// Sin promediado: con SR=100 SPS entrega una muestra cada 10 ms.
+	if (!max30102_write_reg(0x08,0x0F)) {
 		return false;
 	}
 
