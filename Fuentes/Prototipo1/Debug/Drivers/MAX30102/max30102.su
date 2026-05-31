@@ -1,0 +1,4 @@
+../Drivers/MAX30102/max30102.c:5:6:max30102_read_reg	32	static
+../Drivers/MAX30102/max30102.c:14:6:max30102_write_reg	32	static
+../Drivers/MAX30102/max30102.c:23:6:max30102_init	8	static
+../Drivers/MAX30102/max30102.c:57:6:max30102_read_sample	40	static

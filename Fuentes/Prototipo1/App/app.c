@@ -1,7 +1,10 @@
 #include "app.h"
 #include "ppg_types.h"
-#include "uart.c"
-#include "max30102.c"
+#include "main.h"
+#include "uart.h"
+#include "max30102.h"
+
+extern TIM_HandleTypeDef htim2;
 
 void app_init(){
 	HAL_TIM_Base_Start(&htim2);

@@ -4,13 +4,13 @@
 
 extern USART_HandleTypeDef husart2;
 
-void uart_send_string(char *str)
+void uart_send_string(const char *str)
 {
-    HAL_UART_Transmit(&husart2, (uint8_t*)str, strlen(str), HAL_MAX_DELAY);
+    HAL_USART_Transmit(&husart2, (uint8_t*)str, (uint16_t)strlen(str), HAL_MAX_DELAY);
 }
 
 
-void uart_send_sample(ppg_sample_t *sample){
+void uart_send_sample(const ppg_sample_t *sample){
 	char buffer[128];
 
 	int len = sprintf(buffer,
@@ -19,5 +19,7 @@ void uart_send_sample(ppg_sample_t *sample){
 			sample->red,
 			sample->ir);
 
-	HAL_UART_Transmit(&husart2, (uint8_t*)buffer, len, HAL_MAX_DELAY);
+	if (len > 0) {
+		HAL_USART_Transmit(&husart2, (uint8_t*)buffer, (uint16_t)len, HAL_MAX_DELAY);
+	}
 }
