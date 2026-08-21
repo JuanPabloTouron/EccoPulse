@@ -1,0 +1,36 @@
+#include "app.h"
+#include "ppg_types.h"
+#include "main.h"
+#include "uart.h"
+#include "max30102.h"
+
+extern TIM_HandleTypeDef htim2;
+
+void app_init(){
+	HAL_TIM_Base_Start(&htim2);
+
+	max30102_init();
+}
+
+void app_run(){
+
+	static uint32_t count = 0;
+	static uint32_t last = 0;
+
+	ppg_sample_t sample;
+	if(max30102_read_sample(&sample.red,&sample.ir)){
+
+		count++;
+		//sample.timestamp_us = TIM2->CNT;
+		//uart_send_sample(&sample);
+	}
+
+	if(HAL_GetTick() - last >= 1000)
+	{
+	    printf("samples=%lu\r\n", count);
+
+	    count = 0;
+	    last = HAL_GetTick();
+	}
+
+}

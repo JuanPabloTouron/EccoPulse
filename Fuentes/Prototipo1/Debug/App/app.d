@@ -29,7 +29,8 @@ App/app.o: ../App/app.c ../App/app.h ../App/ppg_types.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_usart.h \
- ../Drivers/UART/uart.h ../App/ppg_types.h ../Drivers/MAX30102/max30102.h
+ ../Drivers/UART/uart.h ../App/ppg_types.h ../Drivers/MAX30102/max30102.h \
+ ../App/finger_detection.h
 ../App/app.h:
 ../App/ppg_types.h:
 ../Core/Inc/main.h:
@@ -66,3 +67,4 @@ App/app.o: ../App/app.c ../App/app.h ../App/ppg_types.h \
 ../Drivers/UART/uart.h:
 ../App/ppg_types.h:
 ../Drivers/MAX30102/max30102.h:
+../App/finger_detection.h:

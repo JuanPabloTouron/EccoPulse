@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../App/app.c 
+../App/app.c \
+../App/finger_detection.c 
 
 OBJS += \
-./App/app.o 
+./App/app.o \
+./App/finger_detection.o 
 
 C_DEPS += \
-./App/app.d 
+./App/app.d \
+./App/finger_detection.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +24,7 @@ App/%.o App/%.su App/%.cyclo: ../App/%.c App/subdir.mk
 clean: clean-App
 
 clean-App:
-	-$(RM) ./App/app.cyclo ./App/app.d ./App/app.o ./App/app.su
+	-$(RM) ./App/app.cyclo ./App/app.d ./App/app.o ./App/app.su ./App/finger_detection.cyclo ./App/finger_detection.d ./App/finger_detection.o ./App/finger_detection.su
 
 .PHONY: clean-App
 

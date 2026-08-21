@@ -1,0 +1,12 @@
+#ifndef APP_H
+#define APP_H
+
+void app_fsm_init(void);
+void app_init(void);
+void app_run(void);
+void app_run_initializing(void);
+void app_run_waiting(void);
+void app_run_measuring(void);
+void app_run_error(void);
+
+#endif

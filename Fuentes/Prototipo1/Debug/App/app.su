@@ -1,2 +1,6 @@
-../App/app.c:11:6:app_init	8	static
-../App/app.c:17:6:app_run	24	static
+../App/app.c:27:6:app_init	8	static
+../App/app.c:32:13:app_run_initializing	8	static
+../App/app.c:41:13:app_run_waiting	24	static
+../App/app.c:54:13:app_run_measuring	24	static
+../App/app.c:70:13:app_run_error	4	static
+../App/app.c:76:6:app_run	16	static

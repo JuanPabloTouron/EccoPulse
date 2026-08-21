@@ -1,2 +1,6 @@
-../App/app.c:11:6:app_init	1
-../App/app.c:17:6:app_run	3
+../App/app.c:27:6:app_init	1
+../App/app.c:32:13:app_run_initializing	2
+../App/app.c:41:13:app_run_waiting	3
+../App/app.c:54:13:app_run_measuring	3
+../App/app.c:70:13:app_run_error	1
+../App/app.c:76:6:app_run	6

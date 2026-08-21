@@ -1,3 +1,0 @@
-bool max30102_init(void);
-
-bool max30102_read_sample(uint32_t *red, uint32_t *ir);

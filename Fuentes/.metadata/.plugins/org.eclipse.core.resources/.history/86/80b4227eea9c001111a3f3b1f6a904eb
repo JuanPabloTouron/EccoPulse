@@ -1,0 +1,75 @@
+#include "app.h"
+#include "ppg_types.h"
+#include "main.h"
+#include "uart.h"
+#include "max30102.h"
+
+extern TIM_HandleTypeDef htim2;
+
+#define APP_SAMPLE_PERIOD_MS 10U
+
+typedef enum {
+    APP_STATE_INITIALIZING,
+    APP_STATE_WAITING,
+    APP_STATE_MEASURING,
+    APP_STATE_ERROR
+} app_state_t;
+
+app_state_t state;
+
+void FSM_init(){
+	state = APP_STATE_INITIALIZING;
+}
+
+void app_init(){
+	HAL_TIM_Base_Start(&htim2);
+
+	max30102_init();
+}
+
+void app_run_initializing(){
+
+}
+
+void app_run_waiting(){
+
+}
+
+void app_run_measuring(){
+
+}
+
+void app_run_error(){
+
+}
+
+void app_run(){
+	static uint32_t last_sample_ms = 0;
+	uint32_t now_ms = HAL_GetTick();
+
+	if ((uint32_t)(now_ms - last_sample_ms) < APP_SAMPLE_PERIOD_MS) {
+		return;
+	}
+	last_sample_ms += APP_SAMPLE_PERIOD_MS;
+
+	switch(state){
+	case APP_STATE_INITIALIZING:
+		app_init()
+		break;
+	case APP_STATE_WAITING:
+		break;
+	case APP_STATE_MEASURING:
+		break;
+	case APP_STATE_ERROR:
+		break;
+	default:
+
+
+	}
+
+	ppg_sample_t sample;
+	if(max30102_read_sample(&sample.red,&sample.ir)){
+		sample.timestamp_us = TIM2->CNT;
+		uart_send_sample(&sample);
+	}
+}
