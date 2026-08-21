@@ -9,57 +9,57 @@ extern TIM_HandleTypeDef htim2;
 
 #define APP_SAMPLE_PERIOD_MS 10U
 
-typedef enum {
-    APP_STATE_INITIALIZING,
-    APP_STATE_WAITING,
-    APP_STATE_MEASURING,
-    APP_STATE_ERROR
-} app_state_t;
 
-typedef enum{
-	APP_INITIALIZING_ERROR,
-	APP_SAMPLE_ERROR
-} app_error_t;
 
-app_state_t state;
-app_error_t error;
+app_state_e state;
+app_error_e error;
 
 void app_init(){
 	state = APP_STATE_INITIALIZING;
 	HAL_TIM_Base_Start(&htim2);
 }
 
+static void app_change_state(app_state_e new_state)
+{
+    if (state == new_state) {
+        return;
+    }
+
+    state = new_state;
+    uart_send_state(state);
+}
+
 static void app_run_initializing(){
 	if (max30102_init()) {
-		state = APP_STATE_MEASURING;
+		app_change_state(APP_STATE_MEASURING);
 		//state = APP_STATE_WAITING;
 	} else {
-		state = APP_STATE_ERROR;
+		app_change_state(APP_STATE_ERROR);
 	}
 }
 
 static void app_run_waiting(void)
 {
-    ppg_sample_t sample;
+    sample_frame_s sample;
 
     if (!max30102_read_sample(&sample.red, &sample.ir)) {
         return;
     }
 
     if (finger_detected(sample.ir)) {
-        state = APP_STATE_MEASURING;
+        app_change_state(APP_STATE_MEASURING);
     }
 }
 
 static void app_run_measuring(){
-	ppg_sample_t sample;
+	sample_frame_s sample;
 
 	if (!max30102_read_sample(&sample.red,&sample.ir)){
 		return;
 	}
 
 	if (!finger_detected(sample.ir)){
-		state = APP_STATE_WAITING;
+		app_change_state(APP_STATE_WAITING);
 		return;
 	}
 
