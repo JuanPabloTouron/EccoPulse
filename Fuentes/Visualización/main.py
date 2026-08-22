@@ -8,16 +8,16 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 ESTADOS = {
-    0: "INICIALIZANDO",
-    1: "ESPERANDO",
-    2: "MIDIENDO",
-    3: "ERROR"
+    0: "INVALIDO",
+    1: "INICIALIZANDO",
+    2: "ESPERANDO",
+    3: "MIDIENDO",
+    4: "ERROR"
 }
 
 ERRORES = {
     0: "ERROR DE INICIALIZACION",
-    1: "ERROR DE MUESTRA",
-    2: "ERROR DE I2C"
+    1: "ERROR DE I2C"
 }
 
 

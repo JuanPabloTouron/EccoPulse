@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 typedef enum {
+	APP_STATE_INVALID,
     APP_STATE_INITIALIZING,
     APP_STATE_WAITING,
     APP_STATE_MEASURING,
@@ -12,7 +13,6 @@ typedef enum {
 
 typedef enum{
 	APP_INITIALIZING_ERROR,
-	APP_SAMPLE_ERROR,
 	APP_I2C_ERROR
 } app_error_e;
 
