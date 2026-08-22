@@ -7,6 +7,19 @@ import serial.tools.list_ports
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
+ESTADOS = {
+    0: "INICIALIZANDO",
+    1: "ESPERANDO",
+    2: "MIDIENDO",
+    3: "ERROR"
+}
+
+ERRORES = {
+    0: "ERROR DE INICIALIZACION",
+    1: "ERROR DE MUESTRA",
+    2: "ERROR DE I2C"
+}
+
 
 class PPGViewer:
 
@@ -22,6 +35,8 @@ class PPGViewer:
         self.recording = False
         self.record_start_time = None
         self.recorded_samples = []
+        self.current_state = None
+        self.current_error = None
 
         # ------------------------
         # Botones
@@ -66,6 +81,23 @@ class PPGViewer:
             command=self.save_signal
         )
         self.btn_save.pack(side=tk.LEFT, padx=5)
+
+        # ------------------------
+        # Estado y error
+        # ------------------------
+        
+        frame_state = ttk.LabelFrame(root, text="Estado")
+        frame_state.pack(pady=5, fill=tk.X, padx=10)
+
+        self.state_text = tk.StringVar(value="DESCONOCIDO")
+        self.error_text = tk.StringVar(value="Sin errores")
+
+        self.label_state = tk.Label(frame_state,textvariable=self.state_text,font=("Arial", 14,"bold"),width = 20,bg ="gray",fg = "white")
+        self.label_state.pack(pady=8,padx=10)
+
+        self.label_error = tk.Label(frame_state,textvariable=self.error_text,fg = "red")
+        self.label_error.pack(pady=(0,8))
+
 
         # ------------------------
         # Gráfico
@@ -198,26 +230,56 @@ class PPGViewer:
         while self.ser.in_waiting:
 
             line = self.ser.readline().decode("utf-8",errors="ignore").strip()
-
             try:
-                timestamp, red, ir = map(int,line.split(","))
+                parts = line.split(",")
+                frame_type = parts[0] if len(parts) > 0 else None
 
-                if self.recording:
-                    self.recorded_samples.append([timestamp,red,ir])
+                if frame_type == "M":
+                    if len(parts) != 4:
+                            raise ValueError(f"Trama de muestra inválida: {line}")
 
-            except:
-                continue
+                    timestamp, red, ir = map(int,parts[1:])
 
-            self.time_data.append(timestamp)
-            self.red_data.append(red)
-            self.ir_data.append(ir)
-        
-        self.refresh_graph()
+                    self.time_data.append(timestamp)
+                    self.red_data.append(red)
+                    self.ir_data.append(ir)
+                
+                    self.refresh_graph()
 
-        if self.recording:
-            elapsed = (pd.Timestamp.now() - self.record_start_time).total_seconds()
-            if elapsed >= 30:
-                self.finish_recording()
+                    if self.recording:
+                        self.recorded_samples.append([timestamp, red, ir])
+                        elapsed = (pd.Timestamp.now() - self.record_start_time).total_seconds()
+                        if elapsed >= 30:
+                            self.finish_recording()
+
+                elif frame_type == "S":
+                    if len(parts) != 2:
+                        raise ValueError(f"Trama de estado inválida: {line}")
+
+                    state = int(parts[1])
+                    self.current_state = state
+
+                    state_name = ESTADOS.get(state, f"DESCONOCIDO ({state})")
+                    self.state_text.set(state_name)
+                    print("Nuevo estado:", state)
+
+                elif frame_type == "E":
+                    if len(parts) != 2:
+                        raise ValueError(f"Trama de error inválida: {line}")
+
+                    error = int(parts[1])
+                    self.current_error = error
+
+                    error_name = ERRORES.get(error,f"ERROR DESCONOCIDO ({error})")
+
+                    self.error_text.set(error_name)
+                    print("Error recibido:", error)
+
+                else:
+                    raise ValueError(f"Trama desconocida: {line}")
+
+            except ValueError as e:
+                print(f"Error al procesar la línea '{line}': {e}")
 
 
     def refresh_graph(self):
