@@ -13,7 +13,8 @@ typedef enum {
 
 typedef enum{
 	APP_INITIALIZING_ERROR,
-	APP_I2C_ERROR
+	APP_I2C_ERROR,
+	BUFFER_INITIALIZATION_ERROR
 } app_error_e;
 
 

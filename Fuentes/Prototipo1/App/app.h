@@ -1,9 +1,9 @@
 /**
  * @file app.h
- * @brief Declaraciones para las funciones y los tipos de datos de la aplicación.
+ * @brief Declaraciones para las funciones y las constantes de la aplicación.
  *
  * Contiene declaraciones de las funciones que van a ser utilizadas para la
- * aplicación.
+ * aplicación principal.
  */
 
 #ifndef APP_H

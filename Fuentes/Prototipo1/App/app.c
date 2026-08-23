@@ -1,9 +1,8 @@
+#include "ppg_processing.h"
 #include "app.h"
-#include "ppg_types.h"
 #include "main.h"
 #include "uart.h"
 #include "max30102.h"
-#include "finger_detection.h"
 
 extern TIM_HandleTypeDef htim2;
 
@@ -99,11 +98,17 @@ static void app_raise_error(app_error_e new_error)
 static void app_run_initializing(){
 	max30102_status_e status = max30102_init();
 
-	if (status == MAX30102_STATUS_OK) {
-		app_change_state(APP_STATE_WAITING);
-	} else {
+	if (status != MAX30102_STATUS_OK) {
 		app_raise_error(APP_INITIALIZING_ERROR);
+		return;
 	}
+
+	if (!ppg_buffers_init()){
+		app_raise_error(BUFFER_INITIALIZATION_ERROR);
+		return;
+	}
+
+	app_change_state(APP_STATE_WAITING);
 }
 
 /**
@@ -144,20 +149,27 @@ static void app_run_waiting(void)
  */
 static void app_run_measuring(void)
 {
-	sample_frame_s sample;
+	sample_frame_s raw_sample;
+	sample_frame_s processed_sample;
 	uint32_t now_ms = HAL_GetTick();
-	max30102_status_e status = max30102_read_sample(&sample.red, &sample.ir);
+	max30102_status_e status = max30102_read_sample(&raw_sample.red, &raw_sample.ir);
 
     switch(status) {
     case MAX30102_STATUS_OK:
     	{
-    	bool absent = finger_signal_absent(sample.ir);
+    	bool absent = finger_signal_absent(raw_sample.ir);
 		if (app_condition_held(absent,APP_FINGER_DETECTION_MS,now_ms)){
 			app_change_state(APP_STATE_WAITING);
 			return;
 		}
-		sample.timestamp_us = TIM2->CNT;
-		uart_send_sample(&sample);
+		raw_sample.timestamp_us = TIM2->CNT;
+		ppg_raw_push(&raw_sample);
+		ppg_raw_pop(&raw_sample);
+		ppg_process_sample(&raw_sample,&processed_sample);
+		ppg_processed_push(&processed_sample);
+		if (ppg_processed_pop(&processed_sample)){
+			uart_send_sample(&processed_sample);
+		};
 		break;
 		}
     case MAX30102_STATUS_NO_DATA:

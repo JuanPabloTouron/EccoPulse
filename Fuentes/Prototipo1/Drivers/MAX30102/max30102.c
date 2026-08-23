@@ -21,8 +21,8 @@ static max30102_status_e max30102_write_reg(uint8_t reg, uint8_t data)
 }
 
 max30102_status_e max30102_init(void){
-	max30102_status_e status = max30102_write_reg(0x09, 0x40);
 	//Resetear -> escribir 0x40 en el registro 0x09
+	max30102_status_e status = max30102_write_reg(0x09, 0x40);
 	if (status != MAX30102_STATUS_OK) {
 		return status;
 	}
